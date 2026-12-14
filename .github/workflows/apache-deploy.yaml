@@ -1,0 +1,25 @@
+name: Distribuisci sito Apache
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Apache
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apache2
+      - name: Copy site files
+        run: |
+          sudo cp -r ./public-html/* /var/www/html/
+      - name: Post-deploy check
+        run: |
+          sudo systemctl start apache2
+          curl -fsS http://localhost/ | diff - public-html/index.html
